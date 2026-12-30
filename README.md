@@ -1,51 +1,57 @@
-# Frontend — React + TypeScript + Vite + Tailwind CSS v4 Skeleton
+# RoomVerse Frontend
 
-Bộ khung khởi tạo **React 19 + TypeScript (`strict: true`) + Vite 8 + Tailwind CSS v4**, tổ chức theo mô hình **feature-based** (`components/ui/`, `features/`, `lib/`, `routes/`, `types/`).
+Giao diện web cho dự án **RoomVerse** (nền tảng thương mại điện tử nội thất kết hợp trình thiết kế phòng 3D), xây dựng bằng **React 19 + TypeScript 6 (`strict: true`) + Vite 8 + Tailwind CSS v4** cùng bộ thư viện 3D **Three.js / React Three Fiber**.
 
-> Repository này độc lập hoàn toàn với `../backend`. Thư mục cha `D:\Projects\my-project` không chứa `.git`.
+> Repository này độc lập hoàn toàn với `../backend`.
 
-## 1. Yêu cầu môi trường
+## 1. Công cụ & Môi trường
 
-- **Node.js** (đã kiểm thử với `v26.15.1`).
-- **npm**: Trên Windows PowerShell có thể gặp lỗi `ExecutionPolicy` khi gọi `npm` trực tiếp (`npm.ps1`). Hãy dùng **`npm.cmd`** và **`npx.cmd`** (hoặc tự cấp quyền `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` nếu muốn).
+- **Node.js** (khuyến nghị bản LTS mới; đã kiểm thử với `v26.15.1`).
+- **npm**: Trên Windows PowerShell có thể gặp lỗi `ExecutionPolicy` khi gọi `npm` trực tiếp (`npm.ps1`). Hãy dùng **`npm.cmd`** và **`npx.cmd`**.
+- **Stack chính**:
+  - UI & build: React 19, TypeScript 6, Vite 8, Tailwind CSS v4.
+  - Đồ họa 3D: `three`, `@react-three/fiber`, `@react-three/drei`.
 
-## 2. Cấu trúc thư mục
+## 2. Cấu trúc thư mục hiện tại
 
 ```text
 frontend/
-├── docs/superpowers/        # Tài liệu thiết kế (specs) và kế hoạch (plans)
-├── public/
+├── public/                    # Tài nguyên tĩnh (ảnh, model 3D nếu có)
 ├── src/
-│   ├── components/ui/       # Component giao diện dùng chung
-│   ├── features/            # Thêm thư mục mới theo từng tính năng nghiệp vụ
+│   ├── components/ui/         # Component giao diện dùng chung
+│   ├── features/
+│   │   ├── storefront/        # Trang trưng bày & duyệt sản phẩm nội thất
+│   │   ├── room-editor/       # Trình thiết kế & thử nghiệm phòng 3D
+│   │   ├── auth/              # Đăng nhập / đăng ký
+│   │   ├── account/           # Trang tài khoản người dùng
+│   │   └── admin/             # Giao diện quản trị
 │   ├── lib/
-│   │   ├── api-client.ts    # Wrapper gọi API tập trung + lớp ApiError
-│   │   └── env.ts           # Đọc & chuẩn hóa VITE_API_BASE_URL
-│   ├── routes/              # Chỗ dành sẵn khi tích hợp routing
-│   ├── types/
-│   │   └── api.ts           # Kiểu ApiResponse, ApiErrorPayload, HealthStatus
-│   ├── App.tsx              # Màn hình smoke-check gọi GET /api/v1/health
-│   ├── index.css            # Tailwind CSS v4 (@import "tailwindcss";)
-│   ├── main.tsx             # Mount React root
-│   └── vite-env.d.ts        # Khai báo kiểu biến môi trường VITE_*
-├── .env.example             # Mẫu biến môi trường (copy thành .env.local)
+│   │   ├── api-client.ts      # Wrapper gọi Backend API tập trung + lớp ApiError
+│   │   └── env.ts             # Đọc & chuẩn hóa VITE_API_BASE_URL
+│   ├── routes/                # Định tuyến các màn hình
+│   ├── types/                 # Kiểu dữ liệu dùng chung
+│   ├── App.tsx
+│   ├── index.css              # Tailwind CSS v4 (@import "tailwindcss";)
+│   ├── main.tsx
+│   └── vite-env.d.ts
+├── .env.example               # Mẫu biến môi trường (copy thành .env.local)
 ├── index.html
 ├── package.json
-├── tsconfig.app.json        # strict: true, erasableSyntaxOnly: true
-└── vite.config.ts           # @vitejs/plugin-react + @tailwindcss/vite
+├── tsconfig.app.json          # strict: true, erasableSyntaxOnly: true
+└── vite.config.ts             # @vitejs/plugin-react + @tailwindcss/vite
 ```
 
-## 3. Biến môi trường
+## 3. Biến môi trường & Cách chạy
 
 Copy `.env.example` thành `.env.local` (đã nằm trong `.gitignore`):
 
 | Biến | Mặc định | Ý nghĩa |
 | --- | --- | --- |
-| `VITE_API_BASE_URL` | `http://localhost:8080/api/v1` | URL gốc của Backend REST API. |
+| `VITE_API_BASE_URL` | `http://localhost:8080/api/v1` | URL gốc của **RoomVerse Backend** REST API. |
 
 > **Cảnh báo bảo mật:** Mọi biến bắt đầu bằng `VITE_` đều được nhúng công khai vào mã nguồn trình duyệt. Tuyệt đối không đặt mật khẩu, private key hay API secret tại Frontend.
 
-## 4. Lệnh thường dùng (PowerShell)
+Các lệnh thường dùng trên PowerShell:
 
 ```powershell
 # Cài dependencies (nếu mới clone repo)
@@ -67,11 +73,17 @@ npm.cmd run build
 npm.cmd run preview
 ```
 
+## 4. Task thiết kế & Thử nghiệm 3D
+
+- **Trình thiết kế phòng 3D (`src/features/room-editor/`)**: thử nghiệm dựng không gian phòng bằng Three.js / React Three Fiber, thêm/di chuyển/xoay/scale nội thất 3D và đồng bộ tọa độ với API `blueprint` phía Backend.
+- **Tài liệu thiết kế chung**: được quản lý bên repo `backend` tại `docs/superpowers/specs/` (gồm ERD v2, Auth/RBAC, Catalog và đề xuất nâng cấp phòng 3D `2026-12-30-photorealistic-3d-room-proposal.md`).
+- **Quy tắc tài nguyên 3D**: khi đưa file `.glb` / `.gltf` vào `public/`, chỉ dùng file dung lượng nhỏ có giấy phép rõ ràng (`CC0` hoặc `CC-BY`) và ghi nguồn trong tài liệu / bảng `model_assets`.
+
 ## 5. Quy tắc đặt tên
 
 - **Component file**: `PascalCase.tsx` (`StatusBadge.tsx`).
-- **Module / helper / hook**: `kebab-case.ts` (`api-client.ts`, `env.ts`, `use-health.ts`).
-- **Biến môi trường**: luôn bắt đầu bằng `VITE_` + `UPPER_SNAKE_CASE`.
-- **TypeScript**: bật `strict: true` và `erasableSyntaxOnly: true` (tránh parameter properties trong constructor).
-- **Tailwind CSS v4**: cấu hình CSS-first trong `src/index.css` bằng `@import "tailwindcss";` và `@theme {}` (không dùng `tailwind.config.js`).
-- **Commit message**: Conventional Commits (`feat:`, `fix:`, `chore:`, `docs:`, `test:`).
+- **Module / helper / hook**: `kebab-case.ts` (`api-client.ts`, `env.ts`).
+- **Biến môi trường**: bắt đầu bằng `VITE_` + `UPPER_SNAKE_CASE`.
+- **TypeScript**: bật `strict: true` và `erasableSyntaxOnly: true`.
+- **Tailwind CSS v4**: cấu hình CSS-first trong `src/index.css` bằng `@import "tailwindcss";` và `@theme {}`.
+- **Commit message**: `loại(chức năng): nội dung` (ví dụ: `feat(room-editor): ...`, `docs(readme): ...`).
